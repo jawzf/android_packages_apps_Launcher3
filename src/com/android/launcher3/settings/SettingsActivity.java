@@ -84,6 +84,7 @@ public class SettingsActivity extends FragmentActivity
     private static final String NOTIFICATION_DOTS_PREFERENCE_KEY = "pref_icon_badging";
 
     private static final String SHOW_HOTSEAT_QSB_KEY = "pref_show_hotseat_qsb";
+    private static final String HOTSEAT_ICON_COUNT_KEY = "pref_hotseat_icon_count";
 
     public static final String EXTRA_FRAGMENT_ARGS = ":settings:fragment_args";
 
@@ -382,6 +383,9 @@ public class SettingsActivity extends FragmentActivity
                         return true;
                     });
                     return true;
+                case HOTSEAT_ICON_COUNT_KEY:
+                    return InvariantDeviceProfile.INSTANCE.get(getContext()).deviceType
+                            == InvariantDeviceProfile.TYPE_TABLET;
                 case SHOW_HOTSEAT_QSB_KEY:
                     return launcherApps != null &&
                             launcherApps.isPackageEnabled(SEARCH_PACKAGE, myUserHandle());

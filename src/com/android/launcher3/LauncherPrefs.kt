@@ -362,6 +362,9 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
 
         @JvmField val SHOW_HOTSEAT_QSB = backedUpItem("pref_show_hotseat_qsb", false)
 
+        // Tablets only. A string because ListPreference stores strings.
+        @JvmField val HOTSEAT_ICON_COUNT = backedUpItem("pref_hotseat_icon_count", "9")
+
         @JvmStatic
         fun isHotseatQsbEnabled(context: Context): Boolean {
             return try {

@@ -25,6 +25,7 @@ import static com.android.launcher3.LauncherPrefs.GRID_NAME;
 import static com.android.launcher3.LauncherPrefs.NON_FIXED_LANDSCAPE_GRID_NAME;
 import static com.android.launcher3.LauncherPrefs.SHOW_DESKTOP_LABELS;
 import static com.android.launcher3.LauncherPrefs.SHOW_DRAWER_LABELS;
+import static com.android.launcher3.LauncherPrefs.HOTSEAT_ICON_COUNT;
 import static com.android.launcher3.LauncherPrefs.SHOW_HOTSEAT_QSB;
 import static com.android.launcher3.LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN;
 import static com.android.launcher3.Utilities.dpiFromPx;
@@ -111,6 +112,9 @@ public class InvariantDeviceProfile {
     public static final int TYPE_PHONE = 0;
     public static final int TYPE_MULTI_DISPLAY = 1;
     public static final int TYPE_TABLET = 2;
+
+    private static final int MIN_TABLET_HOTSEAT_ICONS = 6;
+    private static final int MAX_TABLET_HOTSEAT_ICONS = 9;
     public static final int TYPE_DESKTOP = 3;
 
     private static final float ICON_SIZE_DEFINED_IN_APP_DP = 48;
@@ -310,15 +314,16 @@ public class InvariantDeviceProfile {
                     DRAWER_OPEN_KEYBOARD.getSharedPrefKey().equals(key) ||
                     SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key) ||
                     SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key) ||
-                    SHOW_HOTSEAT_QSB.getSharedPrefKey().equals(key)) {
+                    SHOW_HOTSEAT_QSB.getSharedPrefKey().equals(key) ||
+                    HOTSEAT_ICON_COUNT.getSharedPrefKey().equals(key)) {
                 onConfigChanged();
             }
         };
         prefs.addListener(prefListener, FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE,
-                SHOW_HOTSEAT_QSB, WORKSPACE_ITEMS_LABEL_HIDDEN);
+                SHOW_HOTSEAT_QSB, HOTSEAT_ICON_COUNT, WORKSPACE_ITEMS_LABEL_HIDDEN);
         lifeCycle.addCloseable(() -> prefs.removeListener(prefListener,
                 FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE, SHOW_HOTSEAT_QSB,
-                WORKSPACE_ITEMS_LABEL_HIDDEN));
+                HOTSEAT_ICON_COUNT, WORKSPACE_ITEMS_LABEL_HIDDEN));
 
         SimpleBroadcastReceiver localeReceiver = new SimpleBroadcastReceiver(context,
                 mMainExecutor, i -> onConfigChanged());
@@ -339,6 +344,15 @@ public class InvariantDeviceProfile {
             mPrefs.put(NON_FIXED_LANDSCAPE_GRID_NAME, gridName);
         }
         mPrefs.put(FIXED_LANDSCAPE_MODE, true);
+    }
+
+    private int getTabletHotseatIconCount(int gridDefault) {
+        try {
+            int count = Integer.parseInt(mPrefs.get(HOTSEAT_ICON_COUNT));
+            return Math.max(MIN_TABLET_HOTSEAT_ICONS, Math.min(MAX_TABLET_HOTSEAT_ICONS, count));
+        } catch (NumberFormatException e) {
+            return gridDefault;
+        }
     }
 
     private void initGrid(String gridName) {
@@ -459,9 +473,14 @@ public class InvariantDeviceProfile {
 
         horizontalMargin = displayOption.horizontalMargin;
 
-        numShownHotseatIcons = closestProfile.numHotseatIcons;
-        numDatabaseHotseatIcons = deviceType == TYPE_MULTI_DISPLAY || deviceType == TYPE_DESKTOP
-                ? closestProfile.numDatabaseHotseatIcons : closestProfile.numHotseatIcons;
+        if (deviceType == TYPE_TABLET) {
+            numShownHotseatIcons = getTabletHotseatIconCount(closestProfile.numHotseatIcons);
+            numDatabaseHotseatIcons = numShownHotseatIcons;
+        } else {
+            numShownHotseatIcons = closestProfile.numHotseatIcons;
+            numDatabaseHotseatIcons = deviceType == TYPE_MULTI_DISPLAY || deviceType == TYPE_DESKTOP
+                    ? closestProfile.numDatabaseHotseatIcons : closestProfile.numHotseatIcons;
+        }
 
         hotseatBarBottomSpace = displayOption.hotseatBarBottomSpace;
         hotseatQsbSpace = displayOption.hotseatQsbSpace;

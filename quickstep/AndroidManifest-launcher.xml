@@ -40,6 +40,9 @@
         <!--
         Main launcher activity. When extending only change the name, and keep all the
         attributes and intent filters the same
+
+        Disabled until it is chosen in Settings, so that the default launcher stays the only
+        home app and Android never has to ask which one to use.
         -->
         <activity
             android:name="com.android.launcher3.uioverrides.QuickstepLauncher"
@@ -53,7 +56,7 @@
             android:resumeWhilePausing="true"
             android:taskAffinity=""
             android:exported="true"
-            android:enabled="true">
+            android:enabled="false">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <action android:name="android.intent.action.SHOW_WORK_APPS" />
